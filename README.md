@@ -203,3 +203,16 @@ P11 adds evidence-linked declarative game knowledge:
 Game packs reference canonical corpus cases instead of copying their authority. A pack match is only a
 candidate: even exact confirmed knowledge still needs observed preconditions before diagnosis, and
 `REPORTED` / `UNCONFIRMED` cases can never authorize an automatic repair.
+
+## P12 — Session timeline engine
+
+P12 adds privacy-safe live runtime observation:
+
+```bash
+./bin/gaming-doctor session --duration 0
+./bin/gaming-doctor session --appid 381210 --duration 20 --interval 1
+```
+
+It tracks aggregate Steam/Proton/Wine/Gamescope/GameMode/overlay/anti-cheat transitions, target process
+lineage and lightweight pressure/GPU signals. PIDs, process names, raw command lines and environment
+values are not emitted. Runtime presence is evidence, not diagnosis.
