@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linux Gaming Doctor — Stutter Doctor Report",
+  "type": "object",
+  "required": ["schema_version", "phase", "mode", "read_only", "source", "frame_pacing", "signals", "spike_associations", "coverage", "finding_count", "findings", "policy", "privacy"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "phase": {"const": "P12H1"},
+    "mode": {"const": "stutter_doctor"},
+    "read_only": {"const": true},
+    "source": {"type": "object", "required": ["type", "valid_samples", "invalid_rows", "columns_available"]},
+    "frame_pacing": {"type": "object", "required": ["median_ms", "p95_ms", "p99_ms", "spike_sample_count", "sampling_quality", "low_fps_statistics_valid"]},
+    "signals": {"type": "object"},
+    "spike_associations": {"type": "object"},
+    "coverage": {"type": "object"},
+    "finding_count": {"type": "integer", "minimum": 0},
+    "findings": {"type": "array"},
+    "policy": {"type": "object"},
+    "privacy": {"type": "object"}
+  }
+}

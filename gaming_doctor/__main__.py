@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 from . import __version__
 from .facts import collect_facts, render_text as render_facts_text
@@ -16,14 +17,15 @@ from .storage import collect_storage_state, render_text as render_storage_text
 from .launchers import collect_launcher_state, render_text as render_launcher_text
 from .knowledge import collect_knowledge_state, render_text as render_knowledge_text
 from .timeline import collect_session_timeline, render_text as render_timeline_text
+from .stutter import StutterLogError, diagnose_stutter, render_text as render_stutter_text
 
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="gaming-doctor",
-        description="Evidence-driven Linux gaming diagnostics. P12 remains read-only.",
+        description="Evidence-driven Linux gaming diagnostics. P12H1 Stutter Doctor remains read-only.",
     )
-    p.add_argument("--version", action="version", version=f"gaming-doctor {__version__} (P12)")
+    p.add_argument("--version", action="version", version=f"gaming-doctor {__version__} (P12H1)")
     sub = p.add_subparsers(dest="command")
 
     facts = sub.add_parser("facts", help="Collect the read-only system gaming baseline")
@@ -96,6 +98,14 @@ def parser() -> argparse.ArgumentParser:
     session.add_argument("--duration", type=float, default=0.0, help="Capture duration in seconds (0-300)")
     session.add_argument("--interval", type=float, default=1.0, help="Sample interval in seconds (0.1-10)")
     session.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+
+    stutter = sub.add_parser(
+        "stutter",
+        help="Analyze an existing MangoHud frametime log for spikes without changing game settings",
+    )
+    stutter.add_argument("--file", required=True, help="Existing MangoHud CSV file (never included in output)")
+    stutter.add_argument("--target-fps", type=float, help="Optional expected FPS for budget context")
+    stutter.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     return p
 
 
@@ -162,6 +172,13 @@ def main() -> int:
             p.error("--interval must be between 0.1 and 10 seconds")
         report = collect_session_timeline(args.appid, args.pid, args.duration, args.interval)
         print(json.dumps(report, ensure_ascii=False, sort_keys=True, separators=(",", ":")) if args.json else render_timeline_text(report), end="\n" if args.json else "")
+        return 0
+    if args.command == "stutter":
+        try:
+            report = diagnose_stutter(Path(args.file), args.target_fps)
+        except StutterLogError as exc:
+            p.exit(2, f"STUTTER_ERROR={exc}\n")
+        print(json.dumps(report, ensure_ascii=False, sort_keys=True, separators=(",", ":")) if args.json else render_stutter_text(report), end="\n" if args.json else "")
         return 0
     p.error("unsupported command")
     return 2

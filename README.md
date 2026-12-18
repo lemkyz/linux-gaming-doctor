@@ -216,3 +216,20 @@ P12 adds privacy-safe live runtime observation:
 It tracks aggregate Steam/Proton/Wine/Gamescope/GameMode/overlay/anti-cheat transitions, target process
 lineage and lightweight pressure/GPU signals. PIDs, process names, raw command lines and environment
 values are not emitted. Runtime presence is evidence, not diagnosis.
+
+## P12H1 — Stutter Doctor (frame-pacing evidence)
+
+Analyze a previously captured MangoHud CSV **locally**:
+
+```bash
+./bin/gaming-doctor stutter --file /path/to/log.csv
+./bin/gaming-doctor stutter --file /path/to/log.csv --json
+```
+
+This read-only module measures frametime percentiles, frame pacing spikes and consecutive spike bursts.
+A proper per-frame capture with elapsed timestamps is required for reliable 1% / 0.1% low FPS.
+It does not infer shader compilation, selected GPU, thermal throttling or audio problems from a single
+metric. Missing observability channels are explicitly reported, and source paths/metadata are not printed.
+
+P12H1 also fixes an AppID false-positive: a diagnostic command's own `--appid` option no longer counts
+as evidence of a Steam game process. This is a hardening patch, not a new phase in the 23-phase roadmap.

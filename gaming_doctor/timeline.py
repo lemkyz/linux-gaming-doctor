@@ -57,7 +57,21 @@ def _cmdline(raw: bytes) -> str:
 
 
 def _appid_seen(text: str, appid: str | None) -> bool:
-    return bool(appid and re.search(rf"(?<!\d){re.escape(appid)}(?!\d)", text))
+    """Recognize Steam launch markers, not arbitrary numbers in observer commands.
+
+    The observer's `--appid 381210` must never count as a launched game.
+    Steam can also carry AppID only in environment variables; that remains
+    unobserved here rather than inspecting sensitive /proc/.../environ.
+    """
+    if not appid or not re.fullmatch(r"[0-9]{1,12}", appid):
+        return False
+    token = re.escape(appid)
+    patterns = (
+        rf"(?:^|\s)-applaunch\s+{token}(?=\s|$)",
+        rf"(?:^|\s)(?:SteamAppId|SteamGameId|STEAM_COMPAT_APP_ID)={token}(?=\s|$)",
+        rf"steam://rungameid/{token}(?=\s|$|[\"'])",
+    )
+    return any(re.search(pattern, text, re.IGNORECASE) is not None for pattern in patterns)
 
 
 def classify_process(comm: str, cmdline: str, target: bool = False) -> str | None:
